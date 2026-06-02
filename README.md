@@ -14,7 +14,7 @@
 ## Структура проекта
 
 ```
-recipe_manager/
+HW2/
 ├── Recipes.py         # Классы Ingredient, Recipe, DietaryRecipe, ShoppingList
 ├── test_recipes.py    # Тесты (pytest)
 ├── requirements.txt   # Зависимости
