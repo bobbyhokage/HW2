@@ -1,3 +1,6 @@
+from json.decoder import scanstring
+
+
 class Ingredient:
     def __init__(self, name: str, quantity: float, unit: str):
         self.name = name
@@ -80,4 +83,18 @@ class ShoppingList:
         new_list._items = list(self._items)+list(other._items)
         return new_list
 
+class DietaryRecipe(Recipe):
+    def __init__(self, title: str, diet_type: str, ingredients: list[Ingredient] | None = None):
+        super().__init__(title, ingredients)
+        self.diet_type = diet_type
+    def scale(self, ratio: float):
+        base = super().scale(ratio)
+        scaled = DietaryRecipe(base.title, self.diet_type)
+        scaled.ingredients = base.ingredients
+        return scaled
+    def __str__(self):
+        parent_str = super().__str__()
+        lines = parent_str.split('\n')
+        lines[0] = f"[{self.diet_type}] {self.title}"
+        return "\n".join(lines)
 
