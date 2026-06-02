@@ -85,8 +85,3 @@ for item in sl.get_list():
 pytest test_recipes.py -v
 ```
 
----
-
-## Автор
-
-Лобанов Никита Александрович ББИ2501
