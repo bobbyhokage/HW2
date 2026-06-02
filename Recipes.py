@@ -1,6 +1,3 @@
-from json.decoder import scanstring
-
-
 class Ingredient:
     def __init__(self, name: str, quantity: float, unit: str):
         self.name = name
@@ -13,12 +10,12 @@ class Ingredient:
     def quantity(self, value):
         value = float(value)
         if value<=0:
-            raise ValueError("Ошибка: количество должно быть положительным числом")
+            raise ValueError("Количество должно быть положительным числом")
         self._quantity = value
     def __str__(self):
         return f"{self.name}: {self.quantity} {self.unit}"
     def __repr__(self):
-        return f"Ingredient ('{self.name}', {self.quantity}, '{self.unit}')"
+        return f"Ingredient('{self.name}', {self.quantity}, '{self.unit}')"
     def __eq__(self, other: object):
         if not isinstance(other, Ingredient):
             return NotImplemented
@@ -62,7 +59,7 @@ class ShoppingList:
         self._items: list[tuple[Ingredient, str]] = []
     def add_recipe(self, recipe: Recipe, portions: float):
         if portions<=0:
-            raise ValueError("Ошибка: количество порций должно быть положительным")
+            raise ValueError("Количество порций должно быть положительным")
         scaled = recipe.scale(portions)
         for ingredient in scaled.ingredients:
             self._items.append((Ingredient(ingredient.name, ingredient.quantity, ingredient.unit), recipe.title))
