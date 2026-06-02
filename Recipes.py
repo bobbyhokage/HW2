@@ -54,5 +54,5 @@ class Recipe:
         else:
             lines.append("Ингредиенты отсутствуют")
         return '\n'.join(lines)
-
+class ShoppingList:
 
