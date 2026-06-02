@@ -55,4 +55,29 @@ class Recipe:
             lines.append("Ингредиенты отсутствуют")
         return '\n'.join(lines)
 class ShoppingList:
+    def __init__(self):
+        self._items: list[tuple[Ingredient, str]] = []
+    def add_recipe(self, recipe: Recipe, portions: float):
+        if portions<=0:
+            raise ValueError("Ошибка: количество порций должно быть положительным")
+        scaled = recipe.scale(portions)
+        for ingredient in scaled.ingredients:
+            self._items.append((Ingredient(ingredient.name, ingredient.quantity, ingredient.unit), recipe.title))
+    def remove_recipe(self, title: str):
+        self._items = [(ingredient, recipe_title) for ingredient, recipe_title in self._items if recipe_title!=title]
+    def get_list(self):
+        totals: dict[tuple[str, str], float] = {}
+        for ingredient, _ in self._items:
+            key = (ingredient.name, ingredient.unit)
+            totals[key] = totals.get(key, 0.0)+ingredient.quantity
+        result = [Ingredient(name, quantity, unit) for (name, unit), quantity in totals.items()]
+        result.sort(key=lambda i: i.name)
+        return result
+    def __add__(self, other: "ShoppingList"):
+        if not isinstance(other, ShoppingList):
+            return NotImplemented
+        new_list = ShoppingList()
+        new_list._items = list(self._items)+list(other._items)
+        return new_list
+
 
