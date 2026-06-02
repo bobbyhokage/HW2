@@ -1,4 +1,6 @@
 import idlelib.query
+from enum import show_flag_values
+from filecmp import DEFAULT_IGNORES
 
 import pytest
 from Recipes import Ingredient, Recipe, ShoppingList, DietaryRecipe
@@ -186,3 +188,25 @@ class TestShoppingList:
         _ = sl1+sl2
         assert len(sl1.get_list()) == 2
         assert len(sl2.get_list()) == 2
+class TestDietaryRecipe:
+    def test_init(self):
+        recipe = DietaryRecipe("Салат", "веган")
+        assert recipe.title == "Салат"
+        assert recipe.diet_type == "веган"
+        assert recipe.ingredients == []
+    def test_scale_returns_dietary_recipe(self):
+        recipe = DietaryRecipe("Салат", "веган")
+        recipe.add_ingredient(Ingredient("Перец", 150, "г"))
+        scaled = recipe.scale(3)
+        assert isinstance(scaled, DietaryRecipe)
+        assert scaled.diet_type == "веган"
+    def test_scale_preserves_diet_type(self):
+        recipe = DietaryRecipe("Смузи", "кето")
+        recipe.add_ingredient(Ingredient("Авокадо", 1, "шт"))
+        scaled = recipe.scale(4)
+        assert scaled.diet_type == "кето"
+        assert scaled.ingredients[0].quantity == 4.0
+    def test_str_contains_diet_type_prefix(self):
+        recipe = DietaryRecipe("Пицца", "веган")
+        assert "[веган]" in str(recipe)
+        assert "Пицца" in str(recipe)
