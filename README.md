@@ -14,6 +14,7 @@ recipe_manager/
 ├── Recipes.py         # Классы Ingredient, Recipe, DietaryRecipe, ShoppingList
 ├── test_recipes.py    # Тесты (pytest)
 ├── requirements.txt   # Зависимости
+├──.gitignore          # Файл .gitignore
 └── README.md          # Этот файл
 ```
 
