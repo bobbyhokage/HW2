@@ -30,7 +30,7 @@ recipe_manager/
 
 ```bash
 git clone <ваш-репозиторий>
-cd recipe_manager
+cd Recipes.py
 ```
 
 2. (Рекомендуется) Создайте виртуальное окружение:
