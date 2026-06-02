@@ -44,3 +44,70 @@ class TestIngredient:
         assert ing.__eq__("Мука")==NotImplemented
 
 class TestRecipe:
+    def test_init_empty_ingredients(self):
+        recipe = Recipe("Маргарита")
+        assert recipe.title == "Маргарита"
+        assert recipe.ingredients == []
+    def test_init_with_ingridients(self):
+        ings = [Ingredient("Тесто", 300, "г"), Ingredient("Помидоры", 400, "г")]
+        recipe = Recipe("Маргарита", ings)
+        assert recipe.title == "Маргарита"
+        assert len(recipe.ingredients) == 2
+    def test_add_ingredient_new(self):
+        recipe = Recipe("4 сыра")
+        recipe.add_ingredient(Ingredient("Сыр", 3000, "г"))
+        assert len(recipe.ingredients) == 1
+    def test_add_ingridients_and_sum(self):
+        recipe = Recipe("Маргарита")
+        recipe.add_ingredient(Ingredient("Помидоры", 300,"г"))
+        recipe.add_ingredient(Ingredient("Помидоры", 200, "г"))
+        assert len(recipe.ingredients) == 1
+        assert recipe.ingredients[0].quantity == 500.0
+    def test_add_ingredients_with_diff_units(self):
+        recipe = Recipe("Тесто")
+        recipe.add_ingredient(Ingredient("Вода", 300, "мл"))
+        recipe.add_ingredient(Ingredient("Вода", 1000, "л"))
+        assert len(recipe.ingredients) == 2
+    def test_is_valid_ratio_false_negative(self):
+        assert Recipe.is_valid_ratio(-1) is False
+    def test_is_valid_ratio_true(self):
+        assert Recipe.is_valid_ratio(5) is True
+        assert Recipe.is_valid_ratio(1.33) is True
+    def test_is_valid_ratio_false_zero(self):
+        assert Recipe.is_valid_ratio(0) is False
+    def test_is_valid_ratio_false_without_number(self):
+        assert Recipe.is_valid_ratio("1010") is False
+        assert Recipe.is_valid_ratio(None) is False
+    def test_scale_returns_new_recipe(self):
+        recipe = Recipe("Пончик")
+        recipe.add_ingredient(Ingredient("Сахарная пудра", 100, "г"))
+        scaled = recipe.scale(4)
+        assert scaled is not recipe
+        assert recipe.ingredients[0].quantity == 400.0
+    def test_scale_multiplies(self):
+        recipe = Recipe("Карбонара")
+        recipe.add_ingredient(Ingredient("Сыр", 200, "г"))
+        recipe.add_ingredient(Ingredient("Бекон", 150, "г"))
+        scaled = recipe.scale(10)
+        assert scaled.ingredients[0].quantity == 2000.0
+        assert scaled.ingredients[1].quantity == 1500.0
+    def test_len(self):
+        recipe = Recipe("Карбонара")
+        assert len(recipe) == 0
+        recipe.add_ingredient(Ingredient("Сыр", 1, "г"))
+        recipe.add_ingredient(Ingredient("Бекон", 2, "г"))
+        assert len(recipe) == 2
+    def test_scale_invalid_ratio_raises(self):
+        recipe = Recipe("Шаурма")
+        recipe.add_ingredient(Ingredient("Натуральное мясо", 1, "г"))
+        with pytest.raises(ValueError):
+            recipe.scale(0)
+        with pytest.raises(ValueError):
+            recipe.scale(-2)
+    def test_str_contains_title(self):
+        recipe = Recipe("Бульон")
+        recipe.add_ingredient(Ingredient("Вода", 2000, "г"))
+        result = str(recipe)
+        assert "Бульон" in result
+        assert "Вода" in result
+        
