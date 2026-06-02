@@ -24,7 +24,7 @@ class Ingredient:
 class Recipe:
     def __init__(self, title: str, ingredients: list[Ingredient] | None = None):
         self.title = title
-        self.ingredients = ingredients
+        self.ingredients = []
         if ingredients:
             for ingredient in ingredients:
                 self.add_ingredient(ingredient)
@@ -40,9 +40,11 @@ class Recipe:
     def scale(self, ratio: float):
         if not Recipe.is_valid_ratio(ratio):
             raise ValueError("Коэффициент должен быть положительным числом")
+        for ingredient in self.ingredients:
+            ingredient.quantity*=ratio
         scaled = Recipe(self.title)
         for ingredient in self.ingredients:
-            scaled.ingredients.append(Ingredient(ingredient.name, ingredient.quantity*ratio, ingredient.unit))
+            scaled.ingredients.append(Ingredient(ingredient.name, ingredient.quantity, ingredient.unit))
         return scaled
     def __len__(self):
         return len(self.ingredients)
