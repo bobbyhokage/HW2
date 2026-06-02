@@ -1,7 +1,3 @@
-import idlelib.query
-from enum import show_flag_values
-from filecmp import DEFAULT_IGNORES
-
 import pytest
 from Recipes import Ingredient, Recipe, ShoppingList, DietaryRecipe
 
@@ -61,7 +57,7 @@ class TestRecipe:
         recipe = Recipe("4 сыра")
         recipe.add_ingredient(Ingredient("Сыр", 3000, "г"))
         assert len(recipe.ingredients) == 1
-    def test_add_ingridients_and_sum(self):
+    def test_add_ingredients_and_sum(self):
         recipe = Recipe("Маргарита")
         recipe.add_ingredient(Ingredient("Помидоры", 300,"г"))
         recipe.add_ingredient(Ingredient("Помидоры", 200, "г"))
@@ -85,7 +81,7 @@ class TestRecipe:
     def test_scale_returns_new_recipe(self):
         recipe = Recipe("Пончик")
         recipe.add_ingredient(Ingredient("Сахарная пудра", 100, "г"))
-        scaled = recipe.scale(4)
+        scaled = recipe.scale(4.0)
         assert scaled is not recipe
         assert recipe.ingredients[0].quantity == 400.0
     def test_scale_multiplies(self):
@@ -141,7 +137,7 @@ class TestShoppingList:
         assert result["Помидоры"] == 800.0
     def test_add_recipe_invalid_portions_raises(self):
         sl = ShoppingList()
-        with pytest.raises(ValueError, match="Количество должно быть положительным"):
+        with pytest.raises(ValueError, match="Количество порций должно быть положительным"):
             sl.add_recipe(self.make_pizza(),0)
         with pytest.raises(ValueError):
             sl.add_recipe(self.make_pizza(), -1)
