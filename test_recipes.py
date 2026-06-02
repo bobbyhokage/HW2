@@ -1,3 +1,5 @@
+import idlelib.query
+
 import pytest
 from Recipes import Ingredient, Recipe, ShoppingList, DietaryRecipe
 
@@ -110,4 +112,77 @@ class TestRecipe:
         result = str(recipe)
         assert "Бульон" in result
         assert "Вода" in result
-        
+
+class TestShoppingList:
+    def make_pizza(self):
+        recipe = Recipe("Маргарита")
+        recipe.add_ingredient(Ingredient("Тесто",300, "г"))
+        recipe.add_ingredient(Ingredient("Помидоры", 400, "г"))
+        return recipe
+    def make_another_pizza(self):
+        recipe = Recipe("4 сыра")
+        recipe.add_ingredient(Ingredient("Тесто", 300, "г"))
+        recipe.add_ingredient(Ingredient("Сыр", 700, "г"))
+        return recipe
+    def test_add_recipe_adds_items(self):
+        sl = ShoppingList()
+        sl.add_recipe(self.make_pizza(), 1)
+        result = sl.get_list()
+        names = [i.name for i in result]
+        assert "Тесто" in names
+        assert "Помидоры" in names
+    def test_add_recipe_scales_portions(self):
+        sl = ShoppingList()
+        sl.add_recipe(self.make_pizza(), 2)
+        result = {i.name: i.quantity for i in sl.get_list()}
+        assert result["Тесто"] == 600.0
+        assert result["Помидоры"] == 800.0
+    def test_add_recipe_invalid_portions_raises(self):
+        sl = ShoppingList()
+        with pytest.raises(ValueError, match="Количество должно быть положительным"):
+            sl.add_recipe(self.make_pizza(),0)
+        with pytest.raises(ValueError):
+            sl.add_recipe(self.make_pizza(), -1)
+    def test_remove_recipe_removes_items(self):
+        sl = ShoppingList()
+        sl.add_recipe(self.make_pizza(), 1)
+        sl.add_recipe(self.make_another_pizza(), 1)
+        sl.remove_recipe("Маргарита")
+        names = [i.name for i in sl.get_list()]
+        assert "Помидоры" not in names
+        assert "Сыр" in names
+    def test_remove_recipe_nonexist(self):
+        sl = ShoppingList()
+        sl.add_recipe(self.make_pizza(),1)
+        sl.remove_recipe("Несуществующий рецепт")
+        assert len(sl.get_list()) == 2
+    def test_get_list_sums_same_ingredients(self):
+        sl = ShoppingList()
+        sl.add_recipe(self.make_pizza(),1)
+        sl.add_recipe(self.make_another_pizza(),1)
+        result = {i.name: i.quantity for i in sl.get_list()}
+        assert result["Тесто"] == 600.0
+    def test_get_list_sorted_by_name(self):
+        sl = ShoppingList()
+        sl.add_recipe(self.make_pizza(),1)
+        sl.add_recipe(self.make_another_pizza(),1)
+        names = [i.name for i in sl.get_list()]
+        assert names == sorted(names)
+    def test_add_two_shopping_lists(self):
+        sl1 = ShoppingList()
+        sl1.add_recipe(self.make_pizza(),1)
+        sl2 = ShoppingList()
+        sl2.add_recipe(self.make_another_pizza(), 1)
+        combined = sl1+sl2
+        names = [i.name for i in combined.get_list()]
+        assert "Помидоры" in names
+        assert "Тесто" in names
+        assert "Сыр" in names
+    def test_add_does_not_modify_originals(self):
+        sl1 = ShoppingList()
+        sl1.add_recipe(self.make_pizza(),1)
+        sl2 = ShoppingList()
+        sl2.add_recipe(self.make_another_pizza(),1)
+        _ = sl1+sl2
+        assert len(sl1.get_list()) == 2
+        assert len(sl2.get_list()) == 2
