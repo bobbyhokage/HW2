@@ -30,8 +30,9 @@ class Recipe:
                 self.add_ingredient(ingredient)
     def add_ingredient(self, ingredient: Ingredient):
         for existing in self.ingredients:
-            existing.quantity+=ingredient.quantity
-            return
+            if existing==ingredient:
+                existing.quantity+=ingredient.quantity
+                return
         self.ingredients.append(Ingredient(ingredient.name, ingredient.quantity, ingredient.unit))
     @staticmethod
     def is_valid_ratio(ratio):
@@ -54,6 +55,7 @@ class Recipe:
         else:
             lines.append("Ингредиенты отсутствуют")
         return '\n'.join(lines)
+
 class ShoppingList:
     def __init__(self):
         self._items: list[tuple[Ingredient, str]] = []
